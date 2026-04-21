@@ -8,3 +8,73 @@
 export interface HealthStatus {
   status: string;
 }
+
+export interface ErrorResponse {
+  error: string;
+}
+
+export interface BlogPost {
+  id: number;
+  title: string;
+  /** @nullable */
+  titleBn?: string | null;
+  slug: string;
+  excerpt: string;
+  /** @nullable */
+  excerptBn?: string | null;
+  content: string;
+  /** @nullable */
+  contentBn?: string | null;
+  category: string;
+  /** @nullable */
+  imageUrl?: string | null;
+  author: string;
+  published: boolean;
+  /** @nullable */
+  publishedAt?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreateBlogPostBody {
+  title: string;
+  /** @nullable */
+  titleBn?: string | null;
+  slug: string;
+  excerpt: string;
+  /** @nullable */
+  excerptBn?: string | null;
+  content: string;
+  /** @nullable */
+  contentBn?: string | null;
+  category: string;
+  /** @nullable */
+  imageUrl?: string | null;
+  author: string;
+  published: boolean;
+}
+
+export interface UpdateBlogPostBody {
+  title?: string;
+  /** @nullable */
+  titleBn?: string | null;
+  slug?: string;
+  excerpt?: string;
+  /** @nullable */
+  excerptBn?: string | null;
+  content?: string;
+  /** @nullable */
+  contentBn?: string | null;
+  category?: string;
+  /** @nullable */
+  imageUrl?: string | null;
+  author?: string;
+  published?: boolean;
+}
+
+export type ListBlogPostsParams = {
+  published?: string;
+  category?: string;
+  limit?: number;
+  excludeId?: number;
+};

@@ -14,3 +14,148 @@ import * as zod from "zod";
 export const HealthCheckResponse = zod.object({
   status: zod.string(),
 });
+
+/**
+ * @summary List all blog posts
+ */
+export const ListBlogPostsQueryParams = zod.object({
+  published: zod.coerce.string().optional(),
+  category: zod.coerce.string().optional(),
+  limit: zod.coerce.number().optional(),
+  excludeId: zod.coerce.number().optional(),
+});
+
+export const ListBlogPostsResponseItem = zod.object({
+  id: zod.number(),
+  title: zod.string(),
+  titleBn: zod.string().nullish(),
+  slug: zod.string(),
+  excerpt: zod.string(),
+  excerptBn: zod.string().nullish(),
+  content: zod.string(),
+  contentBn: zod.string().nullish(),
+  category: zod.string(),
+  imageUrl: zod.string().nullish(),
+  author: zod.string(),
+  published: zod.boolean(),
+  publishedAt: zod.string().nullish(),
+  createdAt: zod.string(),
+  updatedAt: zod.string(),
+});
+export const ListBlogPostsResponse = zod.array(ListBlogPostsResponseItem);
+
+/**
+ * @summary Create a new blog post
+ */
+export const CreateBlogPostBody = zod.object({
+  title: zod.string(),
+  titleBn: zod.string().nullish(),
+  slug: zod.string(),
+  excerpt: zod.string(),
+  excerptBn: zod.string().nullish(),
+  content: zod.string(),
+  contentBn: zod.string().nullish(),
+  category: zod.string(),
+  imageUrl: zod.string().nullish(),
+  author: zod.string(),
+  published: zod.boolean(),
+});
+
+/**
+ * @summary Get a blog post by ID
+ */
+export const GetBlogPostParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const GetBlogPostResponse = zod.object({
+  id: zod.number(),
+  title: zod.string(),
+  titleBn: zod.string().nullish(),
+  slug: zod.string(),
+  excerpt: zod.string(),
+  excerptBn: zod.string().nullish(),
+  content: zod.string(),
+  contentBn: zod.string().nullish(),
+  category: zod.string(),
+  imageUrl: zod.string().nullish(),
+  author: zod.string(),
+  published: zod.boolean(),
+  publishedAt: zod.string().nullish(),
+  createdAt: zod.string(),
+  updatedAt: zod.string(),
+});
+
+/**
+ * @summary Update a blog post
+ */
+export const UpdateBlogPostParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const UpdateBlogPostBody = zod.object({
+  title: zod.string().optional(),
+  titleBn: zod.string().nullish(),
+  slug: zod.string().optional(),
+  excerpt: zod.string().optional(),
+  excerptBn: zod.string().nullish(),
+  content: zod.string().optional(),
+  contentBn: zod.string().nullish(),
+  category: zod.string().optional(),
+  imageUrl: zod.string().nullish(),
+  author: zod.string().optional(),
+  published: zod.boolean().optional(),
+});
+
+export const UpdateBlogPostResponse = zod.object({
+  id: zod.number(),
+  title: zod.string(),
+  titleBn: zod.string().nullish(),
+  slug: zod.string(),
+  excerpt: zod.string(),
+  excerptBn: zod.string().nullish(),
+  content: zod.string(),
+  contentBn: zod.string().nullish(),
+  category: zod.string(),
+  imageUrl: zod.string().nullish(),
+  author: zod.string(),
+  published: zod.boolean(),
+  publishedAt: zod.string().nullish(),
+  createdAt: zod.string(),
+  updatedAt: zod.string(),
+});
+
+/**
+ * @summary Delete a blog post
+ */
+export const DeleteBlogPostParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+/**
+ * @summary Get related blog posts
+ */
+export const GetRelatedBlogPostsParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const GetRelatedBlogPostsResponseItem = zod.object({
+  id: zod.number(),
+  title: zod.string(),
+  titleBn: zod.string().nullish(),
+  slug: zod.string(),
+  excerpt: zod.string(),
+  excerptBn: zod.string().nullish(),
+  content: zod.string(),
+  contentBn: zod.string().nullish(),
+  category: zod.string(),
+  imageUrl: zod.string().nullish(),
+  author: zod.string(),
+  published: zod.boolean(),
+  publishedAt: zod.string().nullish(),
+  createdAt: zod.string(),
+  updatedAt: zod.string(),
+});
+export const GetRelatedBlogPostsResponse = zod.array(
+  GetRelatedBlogPostsResponseItem,
+);

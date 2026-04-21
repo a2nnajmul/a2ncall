@@ -6,6 +6,10 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { LanguageProvider } from "@/context/LanguageContext";
 import Home from "@/pages/Home";
 import NotFound from "@/pages/not-found";
+import BlogListPage from "@/pages/BlogListPage";
+import BlogPostPage from "@/pages/BlogPostPage";
+import AdminPage from "@/pages/AdminPage";
+import AdminBlogFormPage from "@/pages/AdminBlogFormPage";
 
 const queryClient = new QueryClient();
 
@@ -13,6 +17,11 @@ function Router() {
   return (
     <Switch>
       <Route path="/" component={Home} />
+      <Route path="/blog" component={BlogListPage} />
+      <Route path="/blog/:id" component={BlogPostPage} />
+      <Route path="/admin" component={AdminPage} />
+      <Route path="/admin/blog/new" component={AdminBlogFormPage} />
+      <Route path="/admin/blog/:id/edit" component={AdminBlogFormPage} />
       <Route component={NotFound} />
     </Switch>
   );
