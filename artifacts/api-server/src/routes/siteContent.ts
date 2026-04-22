@@ -60,6 +60,17 @@ const DEFAULT_CONTENT: Record<string, { en: string; bn: string }> = {
   "contact.form.service": { en: "Select Service", bn: "সেবা নির্বাচন করুন" },
   "contact.form.message": { en: "Your Message", bn: "আপনার বার্তা" },
   "contact.form.submit": { en: "Send Message", bn: "বার্তা পাঠান" },
+  "site.logo.url": { en: "", bn: "" },
+  "site.logo.name": { en: "VSB", bn: "VSB" },
+  "site.logo.tagline": { en: "Visa Support Bangladesh", bn: "ভিসা সাপোর্ট বাংলাদেশ" },
+  "site.hero.bgImage": { en: "", bn: "" },
+  "contact.info.whatsapp": { en: "+880 1700-000000", bn: "+880 1700-000000" },
+  "contact.info.whatsapp.link": { en: "8801700000000", bn: "8801700000000" },
+  "contact.info.phone": { en: "+880 2-0000000", bn: "+880 2-0000000" },
+  "contact.info.email": { en: "info@visasupportbd.com", bn: "info@visasupportbd.com" },
+  "contact.info.address": { en: "Gulshan-1, Dhaka, Bangladesh", bn: "গুলশান-১, ঢাকা, বাংলাদেশ" },
+  "contact.info.facebook": { en: "https://facebook.com/vsb.bangladesh", bn: "https://facebook.com/vsb.bangladesh" },
+  "contact.info.facebook.label": { en: "facebook.com/vsb.bangladesh", bn: "facebook.com/vsb.bangladesh" },
 };
 
 async function getMergedContent(): Promise<Record<string, { en: string; bn: string }>> {

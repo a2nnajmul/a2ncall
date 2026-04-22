@@ -16,6 +16,38 @@ import { DEFAULT_TRANSLATIONS } from "@/context/LanguageContext";
 
 type ContentMap = Record<string, { en: string; bn: string }>;
 
+const SINGLE_VALUE_SECTIONS = [
+  {
+    label: "Logo & Branding",
+    description: "Upload a logo image URL, or leave blank to use the default text logo.",
+    keys: [
+      { key: "site.logo.url", label: "Logo Image URL", placeholder: "https://example.com/logo.png", hint: "Paste a direct image URL. Leave blank to use text logo." },
+      { key: "site.logo.name", label: "Company Short Name", placeholder: "VSB" },
+      { key: "site.logo.tagline", label: "Company Tagline", placeholder: "Visa Support Bangladesh" },
+    ],
+  },
+  {
+    label: "Hero Banner Image",
+    description: "Change the background image shown in the hero section.",
+    keys: [
+      { key: "site.hero.bgImage", label: "Banner Image URL", placeholder: "https://images.unsplash.com/...", hint: "Paste a direct image URL. Leave blank to use the default." },
+    ],
+  },
+  {
+    label: "Contact Information",
+    description: "These details appear in the Contact section of the website.",
+    keys: [
+      { key: "contact.info.whatsapp", label: "WhatsApp Display Number", placeholder: "+880 1700-000000" },
+      { key: "contact.info.whatsapp.link", label: "WhatsApp Link Number (digits only)", placeholder: "8801700000000", hint: "Used for wa.me/... link. Digits only, no + or spaces." },
+      { key: "contact.info.phone", label: "Phone Number", placeholder: "+880 2-0000000" },
+      { key: "contact.info.email", label: "Email Address", placeholder: "info@visasupportbd.com" },
+      { key: "contact.info.address", label: "Office Address", placeholder: "Gulshan-1, Dhaka, Bangladesh" },
+      { key: "contact.info.facebook", label: "Facebook Page URL", placeholder: "https://facebook.com/vsb.bangladesh" },
+      { key: "contact.info.facebook.label", label: "Facebook Display Label", placeholder: "facebook.com/vsb.bangladesh" },
+    ],
+  },
+];
+
 const SECTIONS = [
   {
     label: "Header & Navigation",
@@ -136,6 +168,13 @@ export default function AdminContentPage() {
     }));
   };
 
+  const handleChangeSingle = (key: string, value: string) => {
+    setLocalContent((prev) => ({
+      ...prev,
+      [key]: { en: value, bn: value },
+    }));
+  };
+
   const handleSaveSection = (sectionLabel: string, sectionKeys: { key: string }[]) => {
     const updates = sectionKeys.map((item) => ({
       key: item.key,
@@ -157,7 +196,10 @@ export default function AdminContentPage() {
   };
 
   const handleSaveAll = () => {
-    const allKeys = SECTIONS.flatMap((s) => s.keys);
+    const allKeys = [
+      ...SINGLE_VALUE_SECTIONS.flatMap((s) => s.keys),
+      ...SECTIONS.flatMap((s) => s.keys),
+    ];
     const updates = allKeys.map((item) => ({
       key: item.key,
       valueEn: localContent[item.key]?.en ?? DEFAULT_TRANSLATIONS[item.key]?.en ?? "",
@@ -192,7 +234,7 @@ export default function AdminContentPage() {
           </div>
           <div>
             <h1 className="font-bold text-gray-900 text-lg leading-none">Site Content Editor</h1>
-            <p className="text-xs text-gray-500">Edit all website text in English & Bangla</p>
+            <p className="text-xs text-gray-500">Logo, banner, contact info & all text</p>
           </div>
         </div>
         <div className="flex items-center gap-3">
@@ -217,8 +259,81 @@ export default function AdminContentPage() {
 
       <div className="max-w-5xl mx-auto px-6 py-8 space-y-8">
         <div className="bg-blue-50 border border-blue-200 rounded-xl px-5 py-4 text-sm text-blue-800">
-          Edit the English and Bangla text for each section below. Changes are saved to the database and take effect immediately on the website.
+          Changes are saved to the database and take effect immediately on the website.
         </div>
+
+        {SINGLE_VALUE_SECTIONS.map((section) => (
+          <div key={section.label} className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+            <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between bg-gray-50">
+              <div>
+                <h2 className="font-semibold text-gray-900">{section.label}</h2>
+                {section.description && (
+                  <p className="text-xs text-gray-500 mt-0.5">{section.description}</p>
+                )}
+              </div>
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => handleSaveSection(section.label, section.keys)}
+                disabled={updateMutation.isPending}
+                data-testid={`button-save-section-${section.label.replace(/\s+/g, "-").toLowerCase()}`}
+              >
+                {savedSections.has(section.label) ? (
+                  <>
+                    <Check className="w-4 h-4 mr-1 text-green-600" />
+                    Saved
+                  </>
+                ) : (
+                  <>
+                    <Save className="w-3 h-3 mr-1" />
+                    Save Section
+                  </>
+                )}
+              </Button>
+            </div>
+
+            <div className="divide-y divide-gray-50">
+              {section.keys.map((item) => (
+                <div key={item.key} className="px-6 py-5">
+                  <div className="space-y-1 max-w-xl">
+                    <Label className="text-sm font-medium text-gray-700">{item.label}</Label>
+                    {"hint" in item && item.hint && (
+                      <p className="text-xs text-gray-400 mb-1">{item.hint}</p>
+                    )}
+                    <Input
+                      value={localContent[item.key]?.en ?? ""}
+                      onChange={(e) => handleChangeSingle(item.key, e.target.value)}
+                      placeholder={"placeholder" in item ? item.placeholder : ""}
+                      className="text-sm"
+                      data-testid={`input-single-${item.key}`}
+                    />
+                    {"key" in item && item.key === "site.logo.url" && localContent[item.key]?.en && (
+                      <div className="mt-2 p-3 bg-gray-50 rounded-lg border border-gray-200 inline-block">
+                        <p className="text-xs text-gray-500 mb-1">Preview:</p>
+                        <img
+                          src={localContent[item.key].en}
+                          alt="Logo preview"
+                          className="h-10 w-auto object-contain"
+                          onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }}
+                        />
+                      </div>
+                    )}
+                    {"key" in item && item.key === "site.hero.bgImage" && localContent[item.key]?.en && (
+                      <div className="mt-2 rounded-lg overflow-hidden border border-gray-200 max-w-xs">
+                        <img
+                          src={localContent[item.key].en}
+                          alt="Banner preview"
+                          className="w-full h-24 object-cover"
+                          onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }}
+                        />
+                      </div>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        ))}
 
         {SECTIONS.map((section) => (
           <div key={section.label} className="bg-white rounded-xl border border-gray-200 overflow-hidden">

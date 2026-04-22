@@ -35,6 +35,10 @@ export default function Header() {
     { id: "contact", label: t("nav.contact") },
   ];
 
+  const logoUrl = t("site.logo.url");
+  const logoName = t("site.logo.name");
+  const logoTagline = t("site.logo.tagline");
+
   return (
     <header
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
@@ -49,15 +53,27 @@ export default function Header() {
             className="flex items-center gap-2 group"
             data-testid="link-logo"
           >
-            <div className="bg-primary text-white p-2 rounded-lg group-hover:bg-primary/90 transition-colors">
-              <Globe className="w-6 h-6" />
-            </div>
-            <div>
-              <span className={`text-xl font-bold ${isScrolled ? "text-gray-900" : "text-white"}`}>VSB</span>
-              <span className={`hidden md:block text-xs font-medium ${isScrolled ? "text-gray-500" : "text-white/80"}`}>
-                Visa Support Bangladesh
-              </span>
-            </div>
+            {logoUrl ? (
+              <img
+                src={logoUrl}
+                alt={logoName}
+                className="h-10 w-auto object-contain"
+              />
+            ) : (
+              <>
+                <div className="bg-primary text-white p-2 rounded-lg group-hover:bg-primary/90 transition-colors">
+                  <Globe className="w-6 h-6" />
+                </div>
+                <div>
+                  <span className={`text-xl font-bold ${isScrolled ? "text-gray-900" : "text-white"}`}>
+                    {logoName}
+                  </span>
+                  <span className={`hidden md:block text-xs font-medium ${isScrolled ? "text-gray-500" : "text-white/80"}`}>
+                    {logoTagline}
+                  </span>
+                </div>
+              </>
+            )}
           </button>
 
           {/* Desktop Nav */}

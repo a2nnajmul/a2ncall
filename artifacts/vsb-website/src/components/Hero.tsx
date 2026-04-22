@@ -23,7 +23,10 @@ export default function Hero() {
       <div className="absolute inset-0 overflow-hidden">
         <div className="absolute top-0 right-0 -translate-y-12 translate-x-1/3 w-[800px] h-[800px] rounded-full bg-primary-foreground/5 blur-3xl pointer-events-none"></div>
         <div className="absolute bottom-0 left-0 translate-y-1/3 -translate-x-1/3 w-[600px] h-[600px] rounded-full bg-accent/10 blur-3xl pointer-events-none"></div>
-        <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&q=80')] bg-cover bg-center opacity-10 mix-blend-overlay"></div>
+        <div
+          className="absolute inset-0 bg-cover bg-center opacity-10 mix-blend-overlay"
+          style={{ backgroundImage: `url('${t("site.hero.bgImage") || "https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&q=80"}')` }}
+        />
         <div className="absolute inset-0 bg-gradient-to-t from-primary via-primary/90 to-primary/80"></div>
       </div>
 
