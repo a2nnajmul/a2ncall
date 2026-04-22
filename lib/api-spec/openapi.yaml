@@ -12,6 +12,8 @@ tags:
     description: Health operations
   - name: blog
     description: Blog post operations
+  - name: content
+    description: Site content management
 paths:
   /healthz:
     get:
@@ -174,6 +176,36 @@ paths:
                 items:
                   $ref: "#/components/schemas/BlogPost"
 
+  /site-content:
+    get:
+      operationId: getSiteContent
+      tags: [content]
+      summary: Get all site content
+      responses:
+        "200":
+          description: Site content map
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SiteContentMap"
+    patch:
+      operationId: updateSiteContent
+      tags: [content]
+      summary: Update site content entries
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateSiteContentBody"
+      responses:
+        "200":
+          description: Updated site content map
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SiteContentMap"
+
 components:
   schemas:
     HealthStatus:
@@ -296,3 +328,40 @@ components:
           type: string
         published:
           type: boolean
+
+    SiteContentEntry:
+      type: object
+      properties:
+        en:
+          type: string
+        bn:
+          type: string
+      required:
+        - en
+        - bn
+
+    SiteContentMap:
+      type: object
+      additionalProperties:
+        $ref: "#/components/schemas/SiteContentEntry"
+
+    UpdateSiteContentBody:
+      type: object
+      properties:
+        updates:
+          type: array
+          items:
+            type: object
+            properties:
+              key:
+                type: string
+              valueEn:
+                type: string
+              valueBn:
+                type: string
+            required:
+              - key
+              - valueEn
+              - valueBn
+      required:
+        - updates

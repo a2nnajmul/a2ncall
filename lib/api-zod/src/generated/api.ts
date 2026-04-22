@@ -159,3 +159,35 @@ export const GetRelatedBlogPostsResponseItem = zod.object({
 export const GetRelatedBlogPostsResponse = zod.array(
   GetRelatedBlogPostsResponseItem,
 );
+
+/**
+ * @summary Get all site content
+ */
+export const GetSiteContentResponse = zod.record(
+  zod.string(),
+  zod.object({
+    en: zod.string(),
+    bn: zod.string(),
+  }),
+);
+
+/**
+ * @summary Update site content entries
+ */
+export const UpdateSiteContentBody = zod.object({
+  updates: zod.array(
+    zod.object({
+      key: zod.string(),
+      valueEn: zod.string(),
+      valueBn: zod.string(),
+    }),
+  ),
+});
+
+export const UpdateSiteContentResponse = zod.record(
+  zod.string(),
+  zod.object({
+    en: zod.string(),
+    bn: zod.string(),
+  }),
+);

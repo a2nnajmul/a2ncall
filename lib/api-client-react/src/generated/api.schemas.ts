@@ -72,6 +72,25 @@ export interface UpdateBlogPostBody {
   published?: boolean;
 }
 
+export interface SiteContentEntry {
+  en: string;
+  bn: string;
+}
+
+export interface SiteContentMap {
+  [key: string]: SiteContentEntry;
+}
+
+export type UpdateSiteContentBodyUpdatesItem = {
+  key: string;
+  valueEn: string;
+  valueBn: string;
+};
+
+export interface UpdateSiteContentBody {
+  updates: UpdateSiteContentBodyUpdatesItem[];
+}
+
 export type ListBlogPostsParams = {
   published?: string;
   category?: string;

@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState } from "react";
+import { useGetSiteContent } from "@workspace/api-client-react";
 
 type Language = "en" | "bn";
 
@@ -8,8 +9,7 @@ interface LanguageContextType {
   t: (key: string) => string;
 }
 
-const translations: Record<string, Record<Language, string>> = {
-  // Navbar
+const DEFAULT_TRANSLATIONS: Record<string, Record<Language, string>> = {
   "nav.home": { en: "Home", bn: "হোম" },
   "nav.services": { en: "Services", bn: "সেবাসমূহ" },
   "nav.countries": { en: "Countries", bn: "দেশসমূহ" },
@@ -18,8 +18,6 @@ const translations: Record<string, Record<Language, string>> = {
   "nav.blog": { en: "Blog", bn: "ব্লগ" },
   "nav.contact": { en: "Contact", bn: "যোগাযোগ" },
   "btn.freeConsultation": { en: "Free Consultation", bn: "ফ্রি পরামর্শ" },
-  
-  // Hero
   "hero.title": { en: "Your Trusted Visa Support Partner in Bangladesh", bn: "বাংলাদেশের বিশ্বস্ত ভিসা সহায়তা অংশীদার" },
   "hero.subtitle": { en: "Study Abroad & Work Visa Guidance সহজভাবে", bn: "বিদেশে পড়াশোনা এবং কাজের ভিসা গাইডেন্স সহজভাবে" },
   "hero.cta.primary": { en: "Get Free Consultation", bn: "ফ্রি পরামর্শ নিন" },
@@ -28,8 +26,6 @@ const translations: Record<string, Record<Language, string>> = {
   "hero.stat.2": { en: "10+ Countries", bn: "১০+ দেশ" },
   "hero.stat.3": { en: "98% Success Rate", bn: "৯৮% সাফল্যের হার" },
   "hero.stat.4": { en: "5+ Years Experience", bn: "৫+ বছরের অভিজ্ঞতা" },
-
-  // Services
   "services.title": { en: "Our Services", bn: "আমাদের সেবাসমূহ" },
   "service.student.title": { en: "Student Visa Support", bn: "স্টুডেন্ট ভিসা সাপোর্ট" },
   "service.student.desc": { en: "Complete guidance for university admission and student visa processing.", bn: "বিশ্ববিদ্যালয়ে ভর্তি এবং স্টুডেন্ট ভিসা প্রসেসিং এর জন্য সম্পূর্ণ গাইডেন্স।" },
@@ -40,8 +36,6 @@ const translations: Record<string, Record<Language, string>> = {
   "service.interview.title": { en: "Interview Guidance", bn: "ইন্টারভিউ গাইডেন্স" },
   "service.interview.desc": { en: "Mock interviews and preparation tips to ensure your success.", bn: "সফলতা নিশ্চিত করতে মক ইন্টারভিউ এবং প্রস্তুতির টিপস।" },
   "btn.learnMore": { en: "Learn More", bn: "আরও জানুন" },
-
-  // Countries
   "countries.title": { en: "Countries We Serve", bn: "যেসব দেশে সেবা দিই" },
   "country.japan": { en: "Japan", bn: "জাপান" },
   "country.japan.desc": { en: "Work & Student Visa", bn: "ওয়ার্ক এবং স্টুডেন্ট ভিসা" },
@@ -51,8 +45,6 @@ const translations: Record<string, Record<Language, string>> = {
   "country.europe.desc": { en: "Student & Schengen Visa", bn: "স্টুডেন্ট এবং শেনজেন ভিসা" },
   "country.malaysia": { en: "Malaysia", bn: "মালয়েশিয়া" },
   "country.malaysia.desc": { en: "Work & Student Visa", bn: "ওয়ার্ক এবং স্টুডেন্ট ভিসা" },
-
-  // Why Us
   "whyus.title": { en: "Why Choose VSB?", bn: "কেন VSB বেছে নেবেন?" },
   "whyus.trusted.title": { en: "Trusted Service", bn: "বিশ্বস্ত সেবা" },
   "whyus.trusted.desc": { en: "Reliable and transparent process with zero hidden fees.", bn: "কোনো লুকানো চার্জ ছাড়াই নির্ভরযোগ্য এবং স্বচ্ছ প্রক্রিয়া।" },
@@ -62,15 +54,9 @@ const translations: Record<string, Record<Language, string>> = {
   "whyus.expert.desc": { en: "Experienced consultants to guide you every step.", bn: "প্রতিটি ধাপে গাইড করার জন্য অভিজ্ঞ পরামর্শদাতা।" },
   "whyus.affordable.title": { en: "Affordable Cost", bn: "সাশ্রয়ী খরচ" },
   "whyus.affordable.desc": { en: "Best value services tailored for Bangladeshi citizens.", bn: "বাংলাদেশিদের জন্য তৈরি সেরা মূল্যের সেবাসমূহ।" },
-
-  // Testimonials
   "testimonials.title": { en: "Success Stories", bn: "সাফল্যের গল্প" },
-
-  // Blog
   "blog.title": { en: "Latest Updates & Tips", bn: "সর্বশেষ আপডেট ও টিপস" },
   "blog.readMore": { en: "Read More", bn: "আরও পড়ুন" },
-
-  // Contact
   "contact.title": { en: "Get in Touch", bn: "যোগাযোগ করুন" },
   "contact.form.name": { en: "Full Name", bn: "সম্পূর্ণ নাম" },
   "contact.form.email": { en: "Email Address", bn: "ইমেইল ঠিকানা" },
@@ -85,12 +71,17 @@ const LanguageContext = createContext<LanguageContextType | undefined>(undefined
 export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [lang, setLang] = useState<Language>("en");
 
+  const { data: apiContent } = useGetSiteContent();
+
   const toggleLang = () => {
     setLang((prev) => (prev === "en" ? "bn" : "en"));
   };
 
   const t = (key: string): string => {
-    return translations[key]?.[lang] || key;
+    if (apiContent && apiContent[key]) {
+      return apiContent[key][lang] ?? apiContent[key]["en"] ?? key;
+    }
+    return DEFAULT_TRANSLATIONS[key]?.[lang] ?? DEFAULT_TRANSLATIONS[key]?.["en"] ?? key;
   };
 
   return (
@@ -107,3 +98,6 @@ export const useLanguage = () => {
   }
   return context;
 };
+
+export { DEFAULT_TRANSLATIONS };
+export type { Language };

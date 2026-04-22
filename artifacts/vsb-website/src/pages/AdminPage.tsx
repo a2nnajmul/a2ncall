@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link } from "wouter";
 import { useListBlogPosts, useDeleteBlogPost, useUpdateBlogPost, getListBlogPostsQueryKey } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
-import { Pencil, Trash2, Plus, Eye, EyeOff, LogOut, FileText, CheckCircle, Clock } from "lucide-react";
+import { Pencil, Trash2, Plus, Eye, EyeOff, LogOut, FileText, CheckCircle, Clock, LayoutPanelLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -104,6 +104,12 @@ export default function AdminPage() {
           </div>
         </div>
         <div className="flex items-center gap-3">
+          <Link href="/admin/content">
+            <Button variant="outline" size="sm" data-testid="button-manage-content">
+              <LayoutPanelLeft className="w-4 h-4 mr-1" />
+              Edit Content
+            </Button>
+          </Link>
           <Link href="/">
             <Button variant="outline" size="sm" data-testid="button-view-site">View Site</Button>
           </Link>

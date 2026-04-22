@@ -10,6 +10,7 @@ import BlogListPage from "@/pages/BlogListPage";
 import BlogPostPage from "@/pages/BlogPostPage";
 import AdminPage from "@/pages/AdminPage";
 import AdminBlogFormPage from "@/pages/AdminBlogFormPage";
+import AdminContentPage from "@/pages/AdminContentPage";
 
 const queryClient = new QueryClient();
 
@@ -22,6 +23,7 @@ function Router() {
       <Route path="/admin" component={AdminPage} />
       <Route path="/admin/blog/new" component={AdminBlogFormPage} />
       <Route path="/admin/blog/:id/edit" component={AdminBlogFormPage} />
+      <Route path="/admin/content" component={AdminContentPage} />
       <Route component={NotFound} />
     </Switch>
   );
