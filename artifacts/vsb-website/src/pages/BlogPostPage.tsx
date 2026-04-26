@@ -5,7 +5,7 @@ import { useGetBlogPost, useGetRelatedBlogPosts, getGetBlogPostQueryKey } from "
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { Link } from "wouter";
-import { Calendar, User, ArrowLeft, ArrowRight } from "lucide-react";
+import { Calendar, User, ArrowLeft, ArrowRight, ExternalLink } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 
 export default function BlogPostPage() {
@@ -82,6 +82,51 @@ export default function BlogPostPage() {
                     alt={post.title} 
                     className="w-full h-auto max-h-[500px] object-cover"
                   />
+                </div>
+              )}
+
+              {post.adEnabled && (
+                <div className="mb-12 rounded-2xl overflow-hidden border-2 border-primary/20 bg-gradient-to-r from-primary/5 via-white to-red-50 shadow-sm" data-testid="ad-banner">
+                  <div className="flex flex-col md:flex-row">
+                    {post.adImageUrl && (
+                      <div className="md:w-48 flex-shrink-0">
+                        <img
+                          src={post.adImageUrl}
+                          alt={post.adTitle || "Advertisement"}
+                          className="w-full h-48 md:h-full object-cover"
+                        />
+                      </div>
+                    )}
+                    <div className="flex flex-col justify-center p-6 flex-grow gap-3">
+                      <div className="flex items-center gap-2">
+                        <span className="text-xs font-bold uppercase tracking-widest text-primary/60 bg-primary/10 px-2 py-0.5 rounded-full">
+                          {lang === "bn" ? "বিজ্ঞাপন" : "Sponsored"}
+                        </span>
+                      </div>
+                      {post.adTitle && (
+                        <h3 className="text-xl font-bold text-gray-900 leading-tight">
+                          {post.adTitle}
+                        </h3>
+                      )}
+                      {post.adDescription && (
+                        <p className="text-gray-600 text-sm leading-relaxed">
+                          {post.adDescription}
+                        </p>
+                      )}
+                      {post.adLink && (
+                        <a
+                          href={post.adLink}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-2 self-start bg-primary hover:bg-primary/90 text-white font-semibold px-5 py-2.5 rounded-lg transition-colors text-sm"
+                          data-testid="ad-cta-link"
+                        >
+                          {post.adLinkText || (lang === "bn" ? "আরও জানুন" : "Learn More")}
+                          <ExternalLink className="w-4 h-4" />
+                        </a>
+                      )}
+                    </div>
+                  </div>
                 </div>
               )}
 

@@ -251,6 +251,18 @@ components:
           type: string
         published:
           type: boolean
+        adEnabled:
+          type: boolean
+        adTitle:
+          type: ["string", "null"]
+        adDescription:
+          type: ["string", "null"]
+        adLink:
+          type: ["string", "null"]
+        adLinkText:
+          type: ["string", "null"]
+        adImageUrl:
+          type: ["string", "null"]
         publishedAt:
           type: ["string", "null"]
         createdAt:
@@ -266,6 +278,7 @@ components:
         - category
         - author
         - published
+        - adEnabled
         - createdAt
         - updatedAt
 
@@ -294,6 +307,18 @@ components:
           type: string
         published:
           type: boolean
+        adEnabled:
+          type: boolean
+        adTitle:
+          type: ["string", "null"]
+        adDescription:
+          type: ["string", "null"]
+        adLink:
+          type: ["string", "null"]
+        adLinkText:
+          type: ["string", "null"]
+        adImageUrl:
+          type: ["string", "null"]
       required:
         - title
         - slug
@@ -328,6 +353,18 @@ components:
           type: string
         published:
           type: boolean
+        adEnabled:
+          type: boolean
+        adTitle:
+          type: ["string", "null"]
+        adDescription:
+          type: ["string", "null"]
+        adLink:
+          type: ["string", "null"]
+        adLinkText:
+          type: ["string", "null"]
+        adImageUrl:
+          type: ["string", "null"]
 
     SiteContentEntry:
       type: object

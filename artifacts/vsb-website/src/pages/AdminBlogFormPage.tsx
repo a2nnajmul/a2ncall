@@ -11,7 +11,7 @@ import {
   getGetBlogPostQueryKey,
 } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, Save } from "lucide-react";
+import { ArrowLeft, Save, Megaphone } from "lucide-react";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -39,6 +39,12 @@ const formSchema = z.object({
   imageUrl: z.string().optional(),
   author: z.string().min(1, "Author is required"),
   published: z.boolean(),
+  adEnabled: z.boolean(),
+  adTitle: z.string().optional(),
+  adDescription: z.string().optional(),
+  adLink: z.string().optional(),
+  adLinkText: z.string().optional(),
+  adImageUrl: z.string().optional(),
 });
 
 type FormValues = z.infer<typeof formSchema>;
@@ -88,6 +94,12 @@ export default function AdminBlogFormPage() {
       imageUrl: "",
       author: "VSB Team",
       published: false,
+      adEnabled: false,
+      adTitle: "",
+      adDescription: "",
+      adLink: "",
+      adLinkText: "",
+      adImageUrl: "",
     },
   });
 
@@ -105,12 +117,18 @@ export default function AdminBlogFormPage() {
         imageUrl: existing.imageUrl ?? "",
         author: existing.author,
         published: existing.published,
+        adEnabled: existing.adEnabled ?? false,
+        adTitle: existing.adTitle ?? "",
+        adDescription: existing.adDescription ?? "",
+        adLink: existing.adLink ?? "",
+        adLinkText: existing.adLinkText ?? "",
+        adImageUrl: existing.adImageUrl ?? "",
       });
     }
   }, [existing, reset]);
 
   const titleValue = watch("title");
-  const slugValue = watch("slug");
+  const adEnabled = watch("adEnabled");
 
   useEffect(() => {
     if (!isEdit && titleValue) {
@@ -131,6 +149,12 @@ export default function AdminBlogFormPage() {
       imageUrl: values.imageUrl || null,
       author: values.author,
       published: values.published,
+      adEnabled: values.adEnabled,
+      adTitle: values.adTitle || null,
+      adDescription: values.adDescription || null,
+      adLink: values.adLink || null,
+      adLinkText: values.adLinkText || null,
+      adImageUrl: values.adImageUrl || null,
     };
 
     if (isEdit && postId) {
@@ -262,6 +286,67 @@ export default function AdminBlogFormPage() {
               <Label htmlFor="contentBn">Content (Bangla)</Label>
               <Textarea id="contentBn" {...register("contentBn")} rows={12} placeholder="<h2>শিরোনাম</h2><p>বাংলায় পোস্টের বিষয়বস্তু...</p>" className="font-mono text-sm" data-testid="textarea-content-bn" />
             </div>
+          </div>
+
+          <div className="bg-white rounded-xl border border-gray-200 p-6 space-y-6">
+            <div className="flex items-center justify-between border-b border-gray-100 pb-4">
+              <div className="flex items-center gap-3">
+                <Megaphone className="w-5 h-5 text-primary" />
+                <h2 className="font-semibold text-gray-900 text-lg">Promotional Ad</h2>
+              </div>
+              <div className="flex items-center gap-3">
+                <Switch
+                  checked={adEnabled}
+                  onCheckedChange={(v) => setValue("adEnabled", v)}
+                  data-testid="switch-ad-enabled"
+                />
+                <span className="text-sm font-medium text-gray-700">
+                  {adEnabled ? "Ad Enabled" : "Ad Disabled"}
+                </span>
+              </div>
+            </div>
+
+            {adEnabled && (
+              <div className="space-y-5">
+                <p className="text-sm text-gray-500">
+                  This ad banner will appear inside the blog post after the hero image, visible to all readers.
+                </p>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div className="space-y-2">
+                    <Label htmlFor="adTitle">Ad Title</Label>
+                    <Input id="adTitle" {...register("adTitle")} placeholder="e.g. Special Visa Offer" data-testid="input-ad-title" />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="adLinkText">Button Text</Label>
+                    <Input id="adLinkText" {...register("adLinkText")} placeholder="e.g. Apply Now" data-testid="input-ad-link-text" />
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="adDescription">Ad Description</Label>
+                  <Textarea id="adDescription" {...register("adDescription")} rows={3} placeholder="Short promotional text..." data-testid="textarea-ad-description" />
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div className="space-y-2">
+                    <Label htmlFor="adLink">Link URL</Label>
+                    <Input id="adLink" {...register("adLink")} placeholder="https://..." data-testid="input-ad-link" />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="adImageUrl">Ad Image URL</Label>
+                    <Input id="adImageUrl" {...register("adImageUrl")} placeholder="https://... (optional)" data-testid="input-ad-image-url" />
+                  </div>
+                </div>
+
+                {watch("adImageUrl") && (
+                  <div className="rounded-lg overflow-hidden border border-gray-200 max-w-sm">
+                    <img src={watch("adImageUrl")} alt="Ad preview" className="w-full h-32 object-cover" />
+                    <p className="text-xs text-gray-400 px-3 py-2">Ad image preview</p>
+                  </div>
+                )}
+              </div>
+            )}
           </div>
 
           <div className="bg-white rounded-xl border border-gray-200 p-6 flex items-center justify-between">

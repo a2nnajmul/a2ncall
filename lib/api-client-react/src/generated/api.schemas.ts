@@ -30,6 +30,17 @@ export interface BlogPost {
   imageUrl?: string | null;
   author: string;
   published: boolean;
+  adEnabled: boolean;
+  /** @nullable */
+  adTitle?: string | null;
+  /** @nullable */
+  adDescription?: string | null;
+  /** @nullable */
+  adLink?: string | null;
+  /** @nullable */
+  adLinkText?: string | null;
+  /** @nullable */
+  adImageUrl?: string | null;
   /** @nullable */
   publishedAt?: string | null;
   createdAt: string;
@@ -52,6 +63,17 @@ export interface CreateBlogPostBody {
   imageUrl?: string | null;
   author: string;
   published: boolean;
+  adEnabled?: boolean;
+  /** @nullable */
+  adTitle?: string | null;
+  /** @nullable */
+  adDescription?: string | null;
+  /** @nullable */
+  adLink?: string | null;
+  /** @nullable */
+  adLinkText?: string | null;
+  /** @nullable */
+  adImageUrl?: string | null;
 }
 
 export interface UpdateBlogPostBody {
@@ -70,6 +92,17 @@ export interface UpdateBlogPostBody {
   imageUrl?: string | null;
   author?: string;
   published?: boolean;
+  adEnabled?: boolean;
+  /** @nullable */
+  adTitle?: string | null;
+  /** @nullable */
+  adDescription?: string | null;
+  /** @nullable */
+  adLink?: string | null;
+  /** @nullable */
+  adLinkText?: string | null;
+  /** @nullable */
+  adImageUrl?: string | null;
 }
 
 export interface SiteContentEntry {

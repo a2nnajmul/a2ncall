@@ -90,6 +90,12 @@ router.post("/blog-posts", async (req, res): Promise<void> => {
   if (data.excerptBn != null) insertData.excerptBn = data.excerptBn;
   if (data.contentBn != null) insertData.contentBn = data.contentBn;
   if (data.imageUrl != null) insertData.imageUrl = data.imageUrl;
+  if (data.adEnabled != null) insertData.adEnabled = data.adEnabled;
+  if (data.adTitle != null) insertData.adTitle = data.adTitle;
+  if (data.adDescription != null) insertData.adDescription = data.adDescription;
+  if (data.adLink != null) insertData.adLink = data.adLink;
+  if (data.adLinkText != null) insertData.adLinkText = data.adLinkText;
+  if (data.adImageUrl != null) insertData.adImageUrl = data.adImageUrl;
 
   if (data.published && !insertData.publishedAt) {
     insertData.publishedAt = new Date();
@@ -151,6 +157,12 @@ router.patch("/blog-posts/:id", async (req, res): Promise<void> => {
       updateData.publishedAt = new Date();
     }
   }
+  if (data.adEnabled !== undefined) updateData.adEnabled = data.adEnabled;
+  if (data.adTitle !== undefined) updateData.adTitle = data.adTitle ?? undefined;
+  if (data.adDescription !== undefined) updateData.adDescription = data.adDescription ?? undefined;
+  if (data.adLink !== undefined) updateData.adLink = data.adLink ?? undefined;
+  if (data.adLinkText !== undefined) updateData.adLinkText = data.adLinkText ?? undefined;
+  if (data.adImageUrl !== undefined) updateData.adImageUrl = data.adImageUrl ?? undefined;
 
   const [post] = await db
     .update(blogPostsTable)
