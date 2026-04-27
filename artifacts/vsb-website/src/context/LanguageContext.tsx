@@ -79,6 +79,14 @@ const DEFAULT_TRANSLATIONS: Record<string, Record<Language, string>> = {
   "contact.info.address": { en: "Gulshan-1, Dhaka, Bangladesh", bn: "গুলশান-১, ঢাকা, বাংলাদেশ" },
   "contact.info.facebook": { en: "https://facebook.com/vsb.bangladesh", bn: "https://facebook.com/vsb.bangladesh" },
   "contact.info.facebook.label": { en: "facebook.com/vsb.bangladesh", bn: "facebook.com/vsb.bangladesh" },
+
+  // Auto Ads (global ad shown on all blog posts)
+  "autoads.enabled": { en: "false", bn: "false" },
+  "autoads.title": { en: "", bn: "" },
+  "autoads.description": { en: "", bn: "" },
+  "autoads.link": { en: "", bn: "" },
+  "autoads.linkText": { en: "Learn More", bn: "আরও জানুন" },
+  "autoads.imageUrl": { en: "", bn: "" },
 };
 
 const LanguageContext = createContext<LanguageContextType | undefined>(undefined);

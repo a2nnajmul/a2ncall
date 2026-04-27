@@ -1,7 +1,7 @@
 import React from "react";
 import { useParams } from "wouter";
 import { useLanguage } from "@/context/LanguageContext";
-import { useGetBlogPost, useGetRelatedBlogPosts, getGetBlogPostQueryKey } from "@workspace/api-client-react";
+import { useGetBlogPost, useGetRelatedBlogPosts, useGetSiteContent, getGetBlogPostQueryKey } from "@workspace/api-client-react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { Link } from "wouter";
@@ -20,6 +20,20 @@ export default function BlogPostPage() {
   const { data: relatedPosts } = useGetRelatedBlogPosts(postId, {
     query: { enabled: !!postId && !!post }
   });
+
+  const { data: siteContent } = useGetSiteContent();
+
+  const autoAdsEnabled = siteContent?.["autoads.enabled"]?.en === "true";
+  const autoAd = autoAdsEnabled ? {
+    title: (lang === "bn" ? siteContent?.["autoads.title"]?.bn : siteContent?.["autoads.title"]?.en) || "",
+    description: (lang === "bn" ? siteContent?.["autoads.description"]?.bn : siteContent?.["autoads.description"]?.en) || "",
+    link: siteContent?.["autoads.link"]?.en || "",
+    linkText: (lang === "bn" ? siteContent?.["autoads.linkText"]?.bn : siteContent?.["autoads.linkText"]?.en) || (lang === "bn" ? "আরও জানুন" : "Learn More"),
+    imageUrl: siteContent?.["autoads.imageUrl"]?.en || "",
+  } : null;
+
+  const showPostAd = !!post?.adEnabled;
+  const showAutoAd = !showPostAd && !!autoAd && (!!autoAd.title || !!autoAd.description);
 
   return (
     <div className="min-h-screen flex flex-col bg-white">
@@ -85,50 +99,58 @@ export default function BlogPostPage() {
                 </div>
               )}
 
-              {post.adEnabled && (
-                <div className="mb-12 rounded-2xl overflow-hidden border-2 border-primary/20 bg-gradient-to-r from-primary/5 via-white to-red-50 shadow-sm" data-testid="ad-banner">
-                  <div className="flex flex-col md:flex-row">
-                    {post.adImageUrl && (
-                      <div className="md:w-48 flex-shrink-0">
-                        <img
-                          src={post.adImageUrl}
-                          alt={post.adTitle || "Advertisement"}
-                          className="w-full h-48 md:h-full object-cover"
-                        />
-                      </div>
-                    )}
-                    <div className="flex flex-col justify-center p-6 flex-grow gap-3">
-                      <div className="flex items-center gap-2">
-                        <span className="text-xs font-bold uppercase tracking-widest text-primary/60 bg-primary/10 px-2 py-0.5 rounded-full">
+              {(showPostAd || showAutoAd) && (() => {
+                const adTitle = showPostAd ? post.adTitle : autoAd?.title;
+                const adDescription = showPostAd ? post.adDescription : autoAd?.description;
+                const adLink = showPostAd ? post.adLink : autoAd?.link;
+                const adLinkText = showPostAd
+                  ? (post.adLinkText || (lang === "bn" ? "আরও জানুন" : "Learn More"))
+                  : autoAd?.linkText;
+                const adImageUrl = showPostAd ? post.adImageUrl : autoAd?.imageUrl;
+
+                return (
+                  <div className="mb-12 rounded-2xl overflow-hidden border-2 border-primary/20 bg-gradient-to-r from-primary/5 via-white to-red-50 shadow-sm" data-testid="ad-banner">
+                    <div className="flex flex-col md:flex-row">
+                      {adImageUrl && (
+                        <div className="md:w-48 flex-shrink-0">
+                          <img
+                            src={adImageUrl}
+                            alt={adTitle || "Advertisement"}
+                            className="w-full h-48 md:h-full object-cover"
+                          />
+                        </div>
+                      )}
+                      <div className="flex flex-col justify-center p-6 flex-grow gap-3">
+                        <span className="text-xs font-bold uppercase tracking-widest text-primary/60 bg-primary/10 px-2 py-0.5 rounded-full self-start">
                           {lang === "bn" ? "বিজ্ঞাপন" : "Sponsored"}
                         </span>
+                        {adTitle && (
+                          <h3 className="text-xl font-bold text-gray-900 leading-tight">
+                            {adTitle}
+                          </h3>
+                        )}
+                        {adDescription && (
+                          <p className="text-gray-600 text-sm leading-relaxed">
+                            {adDescription}
+                          </p>
+                        )}
+                        {adLink && (
+                          <a
+                            href={adLink}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-2 self-start bg-primary hover:bg-primary/90 text-white font-semibold px-5 py-2.5 rounded-lg transition-colors text-sm"
+                            data-testid="ad-cta-link"
+                          >
+                            {adLinkText}
+                            <ExternalLink className="w-4 h-4" />
+                          </a>
+                        )}
                       </div>
-                      {post.adTitle && (
-                        <h3 className="text-xl font-bold text-gray-900 leading-tight">
-                          {post.adTitle}
-                        </h3>
-                      )}
-                      {post.adDescription && (
-                        <p className="text-gray-600 text-sm leading-relaxed">
-                          {post.adDescription}
-                        </p>
-                      )}
-                      {post.adLink && (
-                        <a
-                          href={post.adLink}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-2 self-start bg-primary hover:bg-primary/90 text-white font-semibold px-5 py-2.5 rounded-lg transition-colors text-sm"
-                          data-testid="ad-cta-link"
-                        >
-                          {post.adLinkText || (lang === "bn" ? "আরও জানুন" : "Learn More")}
-                          <ExternalLink className="w-4 h-4" />
-                        </a>
-                      )}
                     </div>
                   </div>
-                </div>
-              )}
+                );
+              })()}
 
               <div 
                 className="prose prose-lg max-w-none prose-headings:text-gray-900 prose-a:text-primary hover:prose-a:text-primary/80 prose-img:rounded-xl"

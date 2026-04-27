@@ -6,11 +6,12 @@ import {
   getGetSiteContentQueryKey,
 } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, Save, Check } from "lucide-react";
+import { ArrowLeft, Save, Check, Megaphone } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
 import { useToast } from "@/hooks/use-toast";
 import { DEFAULT_TRANSLATIONS } from "@/context/LanguageContext";
 
@@ -195,9 +196,47 @@ export default function AdminContentPage() {
     });
   };
 
+  const AUTO_ADS_KEYS = [
+    "autoads.enabled",
+    "autoads.title",
+    "autoads.description",
+    "autoads.link",
+    "autoads.linkText",
+    "autoads.imageUrl",
+  ];
+
+  const autoAdsEnabled = localContent["autoads.enabled"]?.en === "true";
+
+  const handleAutoAdsToggle = (val: boolean) => {
+    setLocalContent((prev) => ({
+      ...prev,
+      "autoads.enabled": { en: val ? "true" : "false", bn: val ? "true" : "false" },
+    }));
+  };
+
+  const handleSaveAutoAds = () => {
+    const updates = AUTO_ADS_KEYS.map((key) => ({
+      key,
+      valueEn: localContent[key]?.en ?? "",
+      valueBn: localContent[key]?.bn ?? "",
+    }));
+    updateMutation.mutate({ data: { updates } }, {
+      onSuccess: () => {
+        queryClient.invalidateQueries({ queryKey: getGetSiteContentQueryKey() });
+        setSavedSections((prev) => new Set([...prev, "Auto Ads"]));
+        setTimeout(() => setSavedSections((prev) => { const s = new Set(prev); s.delete("Auto Ads"); return s; }), 2000);
+        toast({ title: "Auto Ads settings saved!" });
+      },
+      onError: () => {
+        toast({ title: "Failed to save Auto Ads", variant: "destructive" });
+      },
+    });
+  };
+
   const handleSaveAll = () => {
     const allKeys = [
       ...SINGLE_VALUE_SECTIONS.flatMap((s) => s.keys),
+      ...AUTO_ADS_KEYS.map((k) => ({ key: k })),
       ...SECTIONS.flatMap((s) => s.keys),
     ];
     const updates = allKeys.map((item) => ({
@@ -334,6 +373,176 @@ export default function AdminContentPage() {
             </div>
           </div>
         ))}
+
+        <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+          <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between bg-gray-50">
+            <div className="flex items-center gap-2">
+              <Megaphone className="w-5 h-5 text-primary" />
+              <div>
+                <h2 className="font-semibold text-gray-900">Auto Ads (Global)</h2>
+                <p className="text-xs text-gray-500 mt-0.5">When enabled, this ad automatically appears on every blog post.</p>
+              </div>
+            </div>
+            <div className="flex items-center gap-3">
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={handleSaveAutoAds}
+                disabled={updateMutation.isPending}
+                data-testid="button-save-section-auto-ads"
+              >
+                {savedSections.has("Auto Ads") ? (
+                  <>
+                    <Check className="w-4 h-4 mr-1 text-green-600" />
+                    Saved
+                  </>
+                ) : (
+                  <>
+                    <Save className="w-3 h-3 mr-1" />
+                    Save Section
+                  </>
+                )}
+              </Button>
+            </div>
+          </div>
+
+          <div className="px-6 py-5 space-y-6">
+            <div className="flex items-center gap-4 p-4 rounded-lg border border-gray-100 bg-gray-50">
+              <Switch
+                checked={autoAdsEnabled}
+                onCheckedChange={handleAutoAdsToggle}
+                data-testid="switch-autoads-enabled"
+              />
+              <div>
+                <p className="font-medium text-gray-900 text-sm">
+                  {autoAdsEnabled ? "Auto Ads Enabled" : "Auto Ads Disabled"}
+                </p>
+                <p className="text-xs text-gray-500">
+                  {autoAdsEnabled
+                    ? "A promotional ad banner is showing on all blog posts."
+                    : "No global ad is shown. You can still set ads per blog post."}
+                </p>
+              </div>
+            </div>
+
+            {autoAdsEnabled && (
+              <div className="space-y-5">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div className="space-y-1">
+                    <p className="text-sm font-medium text-gray-700 mb-2">Ad Title</p>
+                    <div className="space-y-1">
+                      <Label className="text-xs text-gray-500 uppercase tracking-wide">English</Label>
+                      <Input
+                        value={localContent["autoads.title"]?.en ?? ""}
+                        onChange={(e) => handleChange("autoads.title", "en", e.target.value)}
+                        placeholder="e.g. Special Visa Offer"
+                        className="text-sm"
+                        data-testid="input-en-autoads.title"
+                      />
+                    </div>
+                    <div className="space-y-1 mt-2">
+                      <Label className="text-xs text-gray-500 uppercase tracking-wide">Bangla</Label>
+                      <Input
+                        value={localContent["autoads.title"]?.bn ?? ""}
+                        onChange={(e) => handleChange("autoads.title", "bn", e.target.value)}
+                        placeholder="যেমন: বিশেষ ভিসা অফার"
+                        className="text-sm"
+                        data-testid="input-bn-autoads.title"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="space-y-1">
+                    <p className="text-sm font-medium text-gray-700 mb-2">Button Text</p>
+                    <div className="space-y-1">
+                      <Label className="text-xs text-gray-500 uppercase tracking-wide">English</Label>
+                      <Input
+                        value={localContent["autoads.linkText"]?.en ?? ""}
+                        onChange={(e) => handleChange("autoads.linkText", "en", e.target.value)}
+                        placeholder="e.g. Apply Now"
+                        className="text-sm"
+                        data-testid="input-en-autoads.linkText"
+                      />
+                    </div>
+                    <div className="space-y-1 mt-2">
+                      <Label className="text-xs text-gray-500 uppercase tracking-wide">Bangla</Label>
+                      <Input
+                        value={localContent["autoads.linkText"]?.bn ?? ""}
+                        onChange={(e) => handleChange("autoads.linkText", "bn", e.target.value)}
+                        placeholder="যেমন: এখনই আবেদন করুন"
+                        className="text-sm"
+                        data-testid="input-bn-autoads.linkText"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <div className="space-y-1">
+                  <p className="text-sm font-medium text-gray-700 mb-2">Ad Description</p>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="space-y-1">
+                      <Label className="text-xs text-gray-500 uppercase tracking-wide">English</Label>
+                      <Textarea
+                        value={localContent["autoads.description"]?.en ?? ""}
+                        onChange={(e) => handleChange("autoads.description", "en", e.target.value)}
+                        placeholder="Short promotional message in English..."
+                        rows={3}
+                        className="text-sm"
+                        data-testid="input-en-autoads.description"
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <Label className="text-xs text-gray-500 uppercase tracking-wide">Bangla</Label>
+                      <Textarea
+                        value={localContent["autoads.description"]?.bn ?? ""}
+                        onChange={(e) => handleChange("autoads.description", "bn", e.target.value)}
+                        placeholder="বাংলায় প্রচারমূলক বার্তা..."
+                        rows={3}
+                        className="text-sm"
+                        data-testid="input-bn-autoads.description"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div className="space-y-1">
+                    <Label className="text-sm font-medium text-gray-700">Link URL</Label>
+                    <Input
+                      value={localContent["autoads.link"]?.en ?? ""}
+                      onChange={(e) => handleChangeSingle("autoads.link", e.target.value)}
+                      placeholder="https://..."
+                      className="text-sm"
+                      data-testid="input-single-autoads.link"
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <Label className="text-sm font-medium text-gray-700">Ad Image URL (optional)</Label>
+                    <Input
+                      value={localContent["autoads.imageUrl"]?.en ?? ""}
+                      onChange={(e) => handleChangeSingle("autoads.imageUrl", e.target.value)}
+                      placeholder="https://..."
+                      className="text-sm"
+                      data-testid="input-single-autoads.imageUrl"
+                    />
+                  </div>
+                </div>
+
+                {localContent["autoads.imageUrl"]?.en && (
+                  <div className="rounded-lg overflow-hidden border border-gray-200 max-w-sm">
+                    <img
+                      src={localContent["autoads.imageUrl"].en}
+                      alt="Ad image preview"
+                      className="w-full h-32 object-cover"
+                      onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }}
+                    />
+                    <p className="text-xs text-gray-400 px-3 py-2">Ad image preview</p>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
 
         {SECTIONS.map((section) => (
           <div key={section.label} className="bg-white rounded-xl border border-gray-200 overflow-hidden">
